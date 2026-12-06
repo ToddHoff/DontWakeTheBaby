@@ -1,0 +1,22 @@
+{
+  "advertisement": {
+    "interstitial": {
+      "minimumDelay": 60
+    }
+  },
+  "leaderboards": [
+    {
+      "id": "high_score",
+      "isMain": true
+    }
+  ],
+  "saas": {
+    "publicToken": "",
+    "leaderboards": {
+      "platforms": [
+        "playgama",
+        "qa_tool"
+      ]
+    }
+  }
+}

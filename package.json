@@ -1,0 +1,17 @@
+{
+  "name": "dont-wake-the-baby",
+  "version": "1.0.16",
+  "private": true,
+  "description": "Don't Wake The Baby: a Playgama tactile ragdoll & physics slapstick game.",
+  "type": "module",
+  "scripts": {
+    "dev": "node tools/serve.mjs",
+    "check": "node tools/build.mjs --check",
+    "build": "node tools/build.mjs",
+    "preview": "node tools/serve.mjs --dist",
+    "clean": "node tools/clean.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "limits": {
+    "totalUnpackedMB": 100,
+    "zipMB": 200,
+    "initialLoadMiB": 30,
+    "fileMiB": 30,
+    "maxFiles": 8000
+  }
+}
