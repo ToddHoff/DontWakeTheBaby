@@ -13,6 +13,7 @@
 
   /* ==================== ILLUSTRATED ART ASSET MANIFEST ==================== */
   const IMG_MANIFEST = {
+    bg_christmas:   "assets/img/bg_christmas.jpg",
     bg_bough:       "assets/img/bg_bough.jpg",
     bg_pea:         "assets/img/bg_pea.jpg",
     bg_bears:       "assets/img/bg_bears.jpg",
@@ -47,7 +48,11 @@
     sprite_dragon:      "assets/img/sprite_dragon.png",
     sprite_parrot:      "assets/img/sprite_parrot.png",
     sprite_merlin:      "assets/img/sprite_merlin.png",
-    sprite_zeus:        "assets/img/sprite_zeus.png"
+    sprite_zeus:        "assets/img/sprite_zeus.png",
+    sprite_santa:       "assets/img/sprite_santa.png",
+    sprite_reindeer:    "assets/img/sprite_reindeer.png",
+    sprite_snowman:     "assets/img/sprite_snowman.png",
+    sprite_gift:        "assets/img/sprite_gift.png"
   };
   const ART = {};
 
@@ -92,6 +97,7 @@
       leaderboard: "TOP NAP KEEPERS",
       hintSwipe: "SWIPE TO WHACK!",
       hintBounce: "SWIPE UNDER BABY TO BOUNCE!",
+      ch0: "Santa's Christmas Eve",
       ch1: "Rock-a-Bye Bough",
       ch2: "Princess & the Pea",
       ch3: "Three Bears' Cabin",
@@ -110,6 +116,7 @@
       ch16: "Thor's Bifrost Longship",
       ch17: "Camelot's Round Table",
       ch18: "Dragon & Monkey King",
+      boss0: "JOLLY SANTA CLAUS",
       boss1: "KING FROG PRINCE",
       boss2: "GRAND DRUM MAJOR",
       boss3: "PAPA BEAR GRUMBLES",
@@ -165,6 +172,7 @@
       leaderboard: "MEJORES CUIDADORES",
       hintSwipe: "¡DESLIZA Y GOLPEA!",
       hintBounce: "¡DESLIZA BAJO EL BEBÉ!",
+      ch0: "Nochebuena de Santa",
       ch1: "Rama de Cuna",
       ch2: "La Princesa y el Guisante",
       ch3: "Cabaña de los Tres Osos",
@@ -183,6 +191,7 @@
       ch16: "Barco Bifrost de Thor",
       ch17: "Mesa Redonda de Camelot",
       ch18: "Dragón y Rey Mono",
+      boss0: "PAPÁ NOEL FESTIVO",
       boss1: "REY PRÍNCIPE RANA",
       boss2: "SOLDADO TAMBOR MAYOR",
       boss3: "PAPÁ OSO GRUÑÓN",
@@ -238,6 +247,7 @@
       leaderboard: "ТАБЛИЦА ЛИДЕРОВ",
       hintSwipe: "БЕЙ ПОДУШКОЙ!",
       hintBounce: "ПРОВЕДИ ПОД МАЛЫШОМ!",
+      ch0: "Рождество у Санты",
       ch1: "Колыбель на Ветке",
       ch2: "Принцесса на Горошине",
       ch3: "Избушка Трёх Медведей",
@@ -256,6 +266,7 @@
       ch16: "Биврёст и Драккар Тора",
       ch17: "Круглый Стол Камелота",
       ch18: "Дракон и Царь Обезьян",
+      boss0: "ВЕСЁЛЫЙ САНТА",
       boss1: "КОРОЛЬ-ЛЯГУШОНОК",
       boss2: "ГЛАВНЫЙ БАРАБАНЩИК",
       boss3: "ПАПА-МЕДВЕДЬ",
@@ -307,13 +318,14 @@
   function persistSave() { Platform.save(save); }
 
   const BABY_HATS = [
-    { id: "none",   name: "Natural Curl",      desc: "Classic adorable storybook curl",              cost: 0 },
-    { id: "crown",  name: "Tiny Royal Crown",  desc: "Gleaming gold crown fit for a sleepy monarch", cost: 120 },
-    { id: "bunny",  name: "Floppy Bunny Ears", desc: "Cozy plush bunny ears that bounce as baby breathes", cost: 150 },
-    { id: "wizard", name: "Starry Wizard Hat", desc: "Midnight fairy-tale cap dusted with gold stars", cost: 180 },
-    { id: "wings",  name: "Golden Fairy Wings",  desc: "Fluttering pastel fairy wings behind the baby",          cost: 220 },
-    { id: "halo",   name: "Golden Star Halo",    desc: "Fairy-Tale Champion trophy — clear Tale 12!",            cost: 0, trophy: true },
-    { id: "laurel", name: "Olympian Gold Laurel",desc: "Mythic Legend trophy — clear Book III (Tale 18)!",       cost: 0, trophy: true }
+    { id: "none",      name: "Natural Curl",       desc: "Classic adorable storybook curl",                    cost: 0 },
+    { id: "santa_hat", name: "Festive Santa Hat",  desc: "Cozy red velvet Santa cap with fluffy white pom-pom",cost: 90 },
+    { id: "crown",     name: "Tiny Royal Crown",   desc: "Gleaming gold crown fit for a sleepy monarch",       cost: 120 },
+    { id: "bunny",     name: "Floppy Bunny Ears",  desc: "Cozy plush bunny ears that bounce as baby breathes", cost: 150 },
+    { id: "wizard",    name: "Starry Wizard Hat",  desc: "Midnight fairy-tale cap dusted with gold stars",     cost: 180 },
+    { id: "wings",     name: "Golden Fairy Wings", desc: "Fluttering pastel fairy wings behind the baby",      cost: 220 },
+    { id: "halo",      name: "Golden Star Halo",   desc: "Fairy-Tale Champion trophy — clear Tale 13!",        cost: 0, trophy: true },
+    { id: "laurel",    name: "Olympian Gold Laurel",desc: "Mythic Legend trophy — clear Book III (Tale 19)!",  cost: 0, trophy: true }
   ];
 
   const CHALLENGES = [
@@ -358,11 +370,18 @@
 
   const CHAPTERS = [
     {
+      id: "christmas", bg: "bg_christmas", nameKey: "ch0", bossNameKey: "boss0",
+      quota: 9, bossType: "santa", bossHp: 5,
+      gravity: 910, floorY: 708,
+      hazards: ["reindeer", "snowman", "gift_box", "xmas_cookie", "nutcracker"],
+      spawnEvery: 1.50, mode: "christmas"
+    },
+    {
       id: "bough", bg: "bg_bough", nameKey: "ch1", bossNameKey: "boss1",
-      quota: 9, bossType: "frog", bossHp: 5,
+      quota: 10, bossType: "frog", bossHp: 6,
       gravity: 920, floorY: 706,
       hazards: ["frog", "humpty", "pea"],
-      spawnEvery: 1.55, mode: "bough"
+      spawnEvery: 1.32, mode: "bough"
     },
     {
       id: "pea", bg: "bg_pea", nameKey: "ch2", bossNameKey: "boss2",
@@ -858,7 +877,14 @@
     jellyfish:   { r: 32, noise: 24, label: "ZAP-BOING!",    cause: "GLOWING SEA JELLYFISH",    color: "#ff9ff3", sprite: null,                 fly: true,  score: 66, coins: 8,  sfx: "pop" },
     clam:        { r: 32, noise: 25, label: "CLACK-SNAP!",   cause: "SINGING PEARL CLAM",       color: "#ffb8dc", sprite: null,                 fly: false, score: 68, coins: 8,  sfx: "alarm_clang" },
     treasure:    { r: 32, noise: 26, label: "CHING-CLANK!",  cause: "CAVE OF WONDERS CHEST",    color: "#ffdf4d", sprite: null,                 fly: false, score: 74, coins: 10, sfx: "coin_upgrade" },
-    briar_rose:  { r: 30, noise: 25, label: "SNAP-THORN!",   cause: "ENCHANTED BRIAR ROSE",     color: "#ff4757", sprite: null,                 fly: true,  score: 70, coins: 8,  sfx: "alarm_clang" }
+    briar_rose:  { r: 30, noise: 25, label: "SNAP-THORN!",   cause: "ENCHANTED BRIAR ROSE",     color: "#ff4757", sprite: null,                 fly: true,  score: 70, coins: 8,  sfx: "alarm_clang" },
+    santa:       { r: 44, noise: 24, label: "HO-HO-HO!",     cause: "JOLLY SANTA CLAUS",        color: "#ff4757", sprite: "sprite_santa",       fly: true,  score: 75, coins: 9,  sfx: "boss_roar" },
+    reindeer:    { r: 44, noise: 21, label: "JINGLE-PRANCE!",cause: "RUDOLPH'S JINGLE BELLS",   color: "#ff6b6b", sprite: "sprite_reindeer",    fly: true,  score: 52, coins: 6,  sfx: "bird_squawk" },
+    snowman:     { r: 44, noise: 21, label: "SNOW-GIGGLE!",  cause: "FROSTY SNOWMAN'S GIGGLE",  color: "#7be4ff", sprite: "sprite_snowman",     fly: false, score: 50, coins: 6,  sfx: "frog_ribbit" },
+    gift_box:    { r: 38, noise: 22, label: "UNWRAP-POP!",   cause: "JINGLE GIFT BOX",          color: "#ffdf4d", sprite: "sprite_gift",        fly: false, score: 48, coins: 6,  sfx: "pop" },
+    xmas_cookie: { r: 32, noise: 21, label: "CRUNCH-SNAP!",  cause: "FROSTED CHRISTMAS COOKIE", color: "#ffbe3b", sprite: null,                 fly: false, score: 50, coins: 6,  sfx: "frog_ribbit" },
+    jingle_bell: { r: 28, noise: 23, label: "JINGLE-RING!",  cause: "GOLDEN SLEIGH BELL",       color: "#ffdf4d", sprite: null,                 fly: true,  score: 50, coins: 6,  sfx: "clock_bong" },
+    nutcracker:  { r: 42, noise: 22, label: "CLACK-MARCH!",  cause: "TOY NUTCRACKER SOLDIER",   color: "#ff4757", sprite: "sprite_soldier",     fly: false, score: 54, coins: 6,  sfx: "alarm_clang" }
   };
 
   function spawnPest(forceType, customPos) {
@@ -885,17 +911,17 @@
       const spd = (150 + Math.random() * 70 + chapter.loop * 24) * speedMult;
       vx = fromLeft ? spd : -spd;
       vy = (Math.random() - 0.5) * 40;
-    } else if (type === "frog" || type === "gingerbread" || type === "pumpkin" || type === "dragon" || type === "goldilocks" || type === "chameleon" || type === "magic_bean") {
+    } else if (type === "frog" || type === "gingerbread" || type === "pumpkin" || type === "dragon" || type === "goldilocks" || type === "chameleon" || type === "magic_bean" || type === "snowman" || type === "xmas_cookie") {
       x = fromLeft ? -35 : WORLD + 35;
       y = chapter.floorY - spec.r;
-      const baseHop = type === "gingerbread" ? 185 : (type === "pumpkin" ? 175 : (type === "goldilocks" || type === "chameleon" ? 170 : (type === "dragon" ? 165 : 160)));
+      const baseHop = type === "gingerbread" ? 185 : (type === "pumpkin" ? 175 : (type === "goldilocks" || type === "chameleon" ? 170 : (type === "dragon" ? 165 : (type === "snowman" || type === "xmas_cookie" ? 152 : 160))));
       const spd = (baseHop + chapter.loop * 18) * speedMult;
       vx = fromLeft ? spd : -spd;
       vy = type === "gingerbread" ? -460 : (type === "pumpkin" ? -480 : -430);
-    } else if (type === "soldier" || type === "mouse" || type === "crab" || type === "knight" || type === "papa_bear") {
+    } else if (type === "soldier" || type === "mouse" || type === "crab" || type === "knight" || type === "papa_bear" || type === "nutcracker") {
       x = fromLeft ? -35 : WORLD + 35;
       y = chapter.floorY - spec.r;
-      const baseSpd = type === "mouse" ? 205 : (type === "crab" ? 148 : (type === "knight" ? 142 : (type === "papa_bear" ? 122 : 128)));
+      const baseSpd = type === "mouse" ? 205 : (type === "crab" ? 148 : (type === "knight" ? 142 : (type === "papa_bear" || type === "nutcracker" ? 122 : 128)));
       const spd = (baseSpd + chapter.loop * 18) * speedMult;
       vx = fromLeft ? spd : -spd;
       vy = 0;
@@ -1199,7 +1225,10 @@
     cloudCharges = cloudMaxCharges;
     cloudRefill = 0;
 
-    if (ch.mode === "bough") {
+    if (ch.mode === "christmas") {
+      platforms.push({ kind: "sleigh_cradle", cx: 400, cy: 486, w: 280, h: 32, angle: 0 });
+      baby = createBaby(400, 424);
+    } else if (ch.mode === "bough") {
       platforms.push({ kind: "bough", cx: 400, cy: 455, w: 260, h: 30, angle: 0 });
       baby = createBaby(400, 398);
     } else if (ch.mode === "pea") {
@@ -1425,7 +1454,7 @@
     if (chapter.levelNum >= save.level) save.level = chapter.levelNum + 1;
     unlockToolsForLevel(save.level);
 
-    const isFairyFinale = chapter.levelNum === 12;
+    const isFairyFinale = chapter.levelNum === 13;
     const isNightFinale = (chapter.levelNum % CHAPTERS.length) === 0;
     if (isFairyFinale || isNightFinale) {
       const nightNum = isNightFinale ? Math.round(chapter.levelNum / CHAPTERS.length) : 1;
@@ -1765,7 +1794,20 @@
     trampolines = trampolines.filter(t => t.life > 0);
 
     // Chapter dynamic contraptions
-    if (chapter.mode === "bough" && platforms[0]) {
+    if (chapter.mode === "christmas" && platforms[0]) {
+      const pl = platforms[0];
+      pl.angle = Math.sin(animTime * 1.35) * 0.08;
+      pl.cy = 486 + Math.sin(animTime * 1.75) * 7;
+      stageEventTimer -= dt;
+      if (stageEventTimer <= 0) {
+        stageEventTimer = 7.4 + Math.random() * 2.2;
+        spawnPopup(400, 195, "SLEIGH BELLS JINGLE!", "#ffdf4d", 25);
+        AudioEngine.play("magic_harp", { volume: 0.62, rate: 1.18 });
+        if (!bossPhase) {
+          spawnPest("gift_box", { x: 240 + Math.random() * 320, y: 120, vx: (Math.random() - 0.5) * 80, vy: 25 });
+        }
+      }
+    } else if (chapter.mode === "bough" && platforms[0]) {
       const pl = platforms[0];
       boughSnapTimer -= dt;
       if (boughSnapTimer <= 0) {
@@ -2287,7 +2329,7 @@
           triggerPestNoise(h, 0.85);
         }
         if (h.x < -120 || h.x > WORLD + 120) { h.dead = true; continue; }
-      } else if (h.type === "frog" || h.type === "gingerbread" || h.type === "pumpkin" || h.type === "dragon" || h.type === "goldilocks" || h.type === "chameleon" || h.type === "magic_bean") {
+      } else if (h.type === "frog" || h.type === "gingerbread" || h.type === "pumpkin" || h.type === "dragon" || h.type === "goldilocks" || h.type === "chameleon" || h.type === "magic_bean" || h.type === "snowman" || h.type === "xmas_cookie") {
         h.vy += g * dt;
         h.x += h.vx * dt;
         h.y += h.vy * dt;
@@ -2298,7 +2340,7 @@
           if (h.x > 65 && h.x < WORLD - 65 && h.age > minAge) triggerPestNoise(h, 0.78);
         }
         if (h.x < -110 || h.x > WORLD + 110) { h.dead = true; continue; }
-      } else if (h.type === "soldier" || h.type === "mouse" || h.type === "crab" || h.type === "knight" || h.type === "papa_bear") {
+      } else if (h.type === "soldier" || h.type === "mouse" || h.type === "crab" || h.type === "knight" || h.type === "papa_bear" || h.type === "nutcracker") {
         h.x += h.vx * dt;
         const bobFreq = h.type === "mouse" ? 16 : (h.type === "crab" ? 12 : 9.5);
         const bobAmp = h.type === "mouse" ? 6 : 9;
@@ -2819,7 +2861,45 @@
   function drawMythicBackdropDecor() {
     if (!chapter) return;
     ctx.save();
-    if (chapter.mode === "pea") {
+    if (chapter.mode === "christmas") {
+      // Unmistakable falling crystalline Snowflakes + soft drifting snow flurries & warm hearth embers over the painted Christmas Hearth!
+      for (let i = 0; i < 36; i++) {
+        const fx = ((i * 89 + Math.sin(animTime * (0.75 + (i % 3) * 0.25) + i * 1.9) * 38) % 760) + 20;
+        const fy = ((animTime * (28 + (i % 5) * 11) + i * 53) % 690) + 55;
+        const isCrystal = (i % 3 === 0);
+        ctx.save();
+        ctx.translate(fx, fy);
+        if (isCrystal) {
+          ctx.rotate(animTime * (0.6 + (i % 2) * 0.5) + i);
+          const sr = 5.5 + (i % 3) * 2.2;
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
+          ctx.lineWidth = 2.0; ctx.lineCap = "round";
+          for (let a = 0; a < 3; a++) {
+            const ang = (a * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * -sr, Math.sin(ang) * -sr);
+            ctx.lineTo(Math.cos(ang) * sr, Math.sin(ang) * sr);
+            ctx.stroke();
+          }
+          ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(0, 0, 2.0, 0, Math.PI * 2); ctx.fill();
+        } else {
+          const fr = 2.6 + (i % 3) * 1.8;
+          ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+          ctx.beginPath(); ctx.arc(0, 0, fr, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Subtle warm golden embers rising near the fireplace hearth on the right
+      for (let i = 0; i < 6; i++) {
+        const ex = 640 + Math.sin(animTime * 1.8 + i * 2.1) * 34;
+        const ey = 640 - ((animTime * (26 + (i % 3) * 9) + i * 44) % 190);
+        const eg = ctx.createRadialGradient(ex, ey, 0.5, ex, ey, 7.5);
+        eg.addColorStop(0, "rgba(255, 232, 130, 0.72)");
+        eg.addColorStop(1, "rgba(255, 140, 40, 0)");
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(ex, ey, 7.5, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (chapter.mode === "pea") {
       // Princess & the Pea: Ornate Royal Velvet Bed Canopy & Golden Princess Crown overhead!
       ctx.fillStyle = "#c41e3a"; ctx.strokeStyle = INK; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.moveTo(255, 118); ctx.quadraticCurveTo(400, 96, 545, 118); ctx.lineTo(525, 148); ctx.quadraticCurveTo(400, 134, 275, 148); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -3078,7 +3158,78 @@
     const hw = pl.w * 0.5, hh = pl.h * 0.5;
     ctx.strokeStyle = INK; ctx.lineWidth = 5;
 
-    if (pl.kind === "bough") {
+    if (pl.kind === "sleigh_cradle") {
+      // Painterly Plush Royal Christmas Sleigh Cradle combining our illustrated pillow cushion + rich gilded sleigh craft!
+      // Soft grounding shadow beneath the sleigh
+      ctx.fillStyle = "rgba(18, 10, 26, 0.34)";
+      ctx.beginPath(); ctx.ellipse(0, hh + 24, hw + 18, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Ornate gilded gold sleigh runners with curved scroll tip & warm highlight
+      ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-hw - 12, hh + 16); ctx.lineTo(hw + 10, hh + 16);
+      ctx.bezierCurveTo(hw + 38, hh + 16, hw + 42, hh - 18, hw + 18, hh - 16);
+      ctx.stroke();
+      const rg = ctx.createLinearGradient(-hw, hh + 16, hw + 30, hh - 14);
+      rg.addColorStop(0, "#d4941a"); rg.addColorStop(0.5, "#fff0a6"); rg.addColorStop(1, "#e5a624");
+      ctx.strokeStyle = rg; ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-hw - 12, hh + 16); ctx.lineTo(hw + 10, hh + 16);
+      ctx.bezierCurveTo(hw + 38, hh + 16, hw + 42, hh - 18, hw + 18, hh - 16);
+      ctx.stroke();
+      // Decorative scrolled runner struts
+      for (const sx of [-hw + 44, hw - 44]) {
+        ctx.strokeStyle = INK; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(sx, hh - 4); ctx.quadraticCurveTo(sx - 6, hh + 6, sx - 8, hh + 15); ctx.stroke();
+        ctx.strokeStyle = "#f9ca24"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(sx, hh - 4); ctx.quadraticCurveTo(sx - 6, hh + 6, sx - 8, hh + 15); ctx.stroke();
+      }
+
+      // Real painted Royal Pillow nestled cozily inside the sleigh back so baby rests on plush illustrated art!
+      if (ART.sprite_pillow) {
+        ctx.drawImage(ART.sprite_pillow, -hw + 8, -hh - 44, pl.w - 16, 76);
+      }
+
+      // Deeply shaded curved ruby-velvet sleigh cradle hull wrapping warmly in front of the pillow
+      ctx.strokeStyle = INK; ctx.lineWidth = 4.8; ctx.lineJoin = "round";
+      const sg = ctx.createLinearGradient(0, -hh - 26, 0, hh + 8);
+      sg.addColorStop(0, "#e63946"); sg.addColorStop(0.42, "#b5172a"); sg.addColorStop(1, "#5c0916");
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.moveTo(-hw - 16, -hh - 28);
+      ctx.bezierCurveTo(-hw - 4, -hh - 2, -hw + 22, -hh + 2, -hw + 52, -hh + 2);
+      ctx.lineTo(hw - 44, -hh + 2);
+      ctx.bezierCurveTo(hw - 12, -hh + 2, hw + 12, -hh - 6, hw + 20, -hh - 22);
+      ctx.bezierCurveTo(hw + 14, hh + 8, hw - 16, hh + 8, hw - 40, hh + 8);
+      ctx.lineTo(-hw + 36, hh + 8);
+      ctx.bezierCurveTo(-hw - 4, hh + 8, -hw - 20, hh - 4, -hw - 16, -hh - 28);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Glossy top gold filigree border & scroll accents along the sleigh curve
+      ctx.strokeStyle = "#ffdf4d"; ctx.lineWidth = 3.8; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-hw - 10, -hh - 20);
+      ctx.bezierCurveTo(-hw, -hh + 4, -hw + 26, -hh + 7, -hw + 52, -hh + 7);
+      ctx.lineTo(hw - 44, -hh + 7);
+      ctx.bezierCurveTo(hw - 16, -hh + 7, hw + 6, -hh, hw + 15, -hh - 16);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 232, 145, 0.72)"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-hw + 34, 10); ctx.quadraticCurveTo(0, 16, hw - 34, 10); ctx.stroke();
+
+      // Shaded painterly holly sprig & gleaming gold sleigh bells centered on the sleigh side
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.6;
+      const hlg = ctx.createLinearGradient(-18, 0, 18, 12);
+      hlg.addColorStop(0, "#38b068"); hlg.addColorStop(1, "#165c32");
+      ctx.fillStyle = hlg;
+      ctx.beginPath(); ctx.ellipse(-13, 6, 13, 6, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(13, 6, 13, 6, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ff3b5c";
+      ctx.beginPath(); ctx.arc(0, 5, 5, 0, Math.PI * 2); ctx.arc(-5.5, 9, 4, 0, Math.PI * 2); ctx.arc(5.5, 9, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.beginPath(); ctx.arc(-1.5, 3.5, 1.5, 0, Math.PI * 2); ctx.fill();
+    } else if (pl.kind === "bough") {
       if (ART.sprite_bough) {
         // Illustrated Pixar-storybook mossy oak bough & carved wooden baby cradle!
         ctx.drawImage(ART.sprite_bough, -245, -72, 490, 129);
@@ -3514,9 +3665,12 @@
       drawBabyWakeEyes(b, wake);
     }
 
-    // Equipped Baby Hat cosmetic perched on top of the baby's head!
-    if (save.equippedHat && save.equippedHat !== "none" && save.equippedHat !== "wings") {
-      drawBabyHat(save.equippedHat);
+    // Equipped Baby Hat cosmetic perched on top of the baby's head (festive Santa Hat auto-worn on Christmas Eve if none equipped!)
+    const activeHat = (save.equippedHat && save.equippedHat !== "none")
+      ? save.equippedHat
+      : (chapter && chapter.mode === "christmas" ? "santa_hat" : "none");
+    if (activeHat && activeHat !== "none" && activeHat !== "wings") {
+      drawBabyHat(activeHat);
     }
 
     // Cute cuddled Teddy Bear tucked beside the baby after grabbing a Teddy soother!
@@ -3679,7 +3833,21 @@
   function drawBabyHat(hatId) {
     ctx.save();
     ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
-    if (hatId === "crown") {
+    if (hatId === "santa_hat") {
+      // Cozy crimson velvet Santa Hat with fluffy white fur trim & bouncy pom-pom!
+      const bob = Math.sin(animTime * 4.5) * 2.5;
+      ctx.translate(-4, -48);
+      ctx.rotate(-0.12);
+      ctx.fillStyle = "#e83444";
+      ctx.beginPath();
+      ctx.moveTo(-21, 2); ctx.quadraticCurveTo(-8, -32, 16, -24 + bob);
+      ctx.quadraticCurveTo(28, -18 + bob, 26, -6 + bob);
+      ctx.quadraticCurveTo(15, -10, 20, 2);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fffef9";
+      roundRect(ctx, -24, -4, 48, 12, 6); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(27, -5 + bob, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (hatId === "crown") {
       ctx.translate(-5, -56);
       ctx.rotate(-0.12);
       ctx.fillStyle = "#ffdf4d";
@@ -4361,6 +4529,68 @@
         ctx.beginPath(); ctx.arc(Math.cos(a) * 10, Math.sin(a) * 10 - 2, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
       ctx.fillStyle = "#ffdf4d"; ctx.beginPath(); ctx.arc(0, -2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (type === "xmas_cookie") {
+      // Frosted Christmas Tree Sugar Cookie with icing, colorful sprinkles & cute smile!
+      ctx.fillStyle = "#d98c3e";
+      ctx.beginPath();
+      ctx.moveTo(0, -30); ctx.lineTo(20, -4); ctx.lineTo(12, -4); ctx.lineTo(25, 18);
+      ctx.lineTo(6, 18); ctx.lineTo(6, 28); ctx.lineTo(-6, 28); ctx.lineTo(-6, 18);
+      ctx.lineTo(-25, 18); ctx.lineTo(-12, -4); ctx.lineTo(-20, -4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Sweet emerald icing layer
+      ctx.fillStyle = "#2ed573";
+      ctx.beginPath();
+      ctx.moveTo(0, -24); ctx.lineTo(15, -4); ctx.lineTo(8, -4); ctx.lineTo(20, 14);
+      ctx.lineTo(-20, 14); ctx.lineTo(-8, -4); ctx.lineTo(-15, -4);
+      ctx.closePath(); ctx.fill();
+      // Golden star topper + festive sprinkles & cute eyes
+      ctx.fillStyle = "#ffdf4d"; drawMiniStar(0, -24, 7.5); ctx.stroke();
+      ctx.fillStyle = "#ff4757"; ctx.beginPath(); ctx.arc(-9, 8, 3.2, 0, Math.PI * 2); ctx.arc(10, 9, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#54d2ff"; ctx.beginPath(); ctx.arc(0, 10, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(-5, -2, 2.5, 0, Math.PI * 2); ctx.arc(5, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 1, 4.5, 0.15, Math.PI - 0.15); ctx.stroke();
+    } else if (type === "gift_box") {
+      // Bouncing Colorful Christmas Gift Box with Golden Ribbon Bow!
+      ctx.fillStyle = "#ff4757";
+      roundRect(ctx, -22, -16, 44, 38, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#2ed573";
+      roundRect(ctx, -25, -22, 50, 11, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffdf4d";
+      ctx.fillRect(-5, -22, 10, 44); ctx.strokeRect(-5, -22, 10, 44);
+      ctx.beginPath(); ctx.ellipse(-10, -26, 10, 6, -0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(10, -26, 10, 6, 0.35, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -24, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (type === "jingle_bell") {
+      // Gleaming Golden Sleigh Bell with Crimson Ribbon Bow!
+      const swing = Math.sin(animTime * 11) * 0.22;
+      ctx.rotate(swing);
+      const jg = ctx.createRadialGradient(-6, -2, 3, 0, 4, 24);
+      jg.addColorStop(0, "#fff8c4"); jg.addColorStop(0.5, "#ffdf4d"); jg.addColorStop(1, "#c78b00");
+      ctx.fillStyle = jg;
+      ctx.beginPath(); ctx.arc(0, 6, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(-7, 10, 3.5, 0, Math.PI * 2); ctx.arc(7, 10, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-7, 8.5, 14, 3);
+      ctx.fillStyle = "#ff3b5c";
+      ctx.beginPath(); ctx.ellipse(-11, -15, 10, 6, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(11, -15, 10, 6, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, -14, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    } else if (type === "nutcracker") {
+      // Classic Red-and-Gold Christmas Toy Nutcracker Soldier!
+      ctx.fillStyle = "#2b211e";
+      roundRect(ctx, -14, -36, 28, 22, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffdf4d";
+      ctx.beginPath(); ctx.arc(0, -25, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffe0c2";
+      roundRect(ctx, -14, -14, 28, 18, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fffef9";
+      ctx.beginPath(); ctx.ellipse(-7, -2, 8, 4, -0.2, 0, Math.PI * 2); ctx.ellipse(7, -2, 8, 4, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(-5.5, -8, 2.5, 0, Math.PI * 2); ctx.arc(5.5, -8, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e83444";
+      roundRect(ctx, -16, 4, 32, 24, 6); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "#ffdf4d"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(-12, 11); ctx.lineTo(12, 11); ctx.moveTo(-12, 18); ctx.lineTo(12, 18); ctx.stroke();
     }
     ctx.restore();
   }
@@ -5284,7 +5514,7 @@
         const canBuy = !owned && !hat.trophy && save.coins >= hat.cost;
         const row = document.createElement("div");
         row.className = "shop-item";
-        const btnLabel = equipped ? "WORN" : (owned ? "WEAR" : (hat.trophy ? (hat.id === "laurel" ? "TALE 18" : "TALE 12") : hat.cost));
+        const btnLabel = equipped ? "WORN" : (owned ? "WEAR" : (hat.trophy ? (hat.id === "laurel" ? "TALE 19" : "TALE 13") : hat.cost));
         row.innerHTML = `
           <div class="shop-info">
             <div class="shop-name">${escapeHtml(hat.name)}${equipped ? ' <span class="shop-lvl">EQUIPPED</span>' : ""}</div>
@@ -5415,12 +5645,14 @@
       : `ENDLESS ENCORE · PLAY TALE ${CHAPTERS.length + 1}+ (LOOP 2 TWISTS!)`;
 
     grid.innerHTML = `
-      <div class="tale-book-hdr">BOOK I · CLASSIC NURSERY TALES (1–6)</div>
-      ${renderCards(0, 6)}
-      <div class="tale-book-hdr">BOOK II · ENCHANTED REALMS (7–12)</div>
-      ${renderCards(6, 12)}
-      <div class="tale-book-hdr">BOOK III · MYTHS &amp; LEGENDS (13–18)</div>
-      ${renderCards(12, 18)}
+      <div class="tale-book-hdr">HOLIDAY SPECIAL · CHRISTMAS EVE (1)</div>
+      ${renderCards(0, 1)}
+      <div class="tale-book-hdr">BOOK I · CLASSIC NURSERY TALES (2–7)</div>
+      ${renderCards(1, 7)}
+      <div class="tale-book-hdr">BOOK II · ENCHANTED REALMS (8–13)</div>
+      ${renderCards(7, 13)}
+      <div class="tale-book-hdr">BOOK III · MYTHS &amp; LEGENDS (14–19)</div>
+      ${renderCards(13, 19)}
       <button class="tale-encore-btn" data-lvl="${encoreLvl}" type="button">
         <span>${encoreLabel}</span>
         <small>Active Stage Twists · Enraged Bosses · 1.5x+ Coins &amp; Score</small>

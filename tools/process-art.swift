@@ -197,7 +197,7 @@ func processSprite(_ file: URL) {
     let ch = min(h - cy, (maxY - minY + 1) + pad * 2)
 
     let base = file.deletingPathExtension().lastPathComponent
-    let maxDim = base == "sprite_bough" ? 480 : 280
+    let maxDim = (base == "sprite_bough" || base == "sprite_sleigh") ? 480 : 280
     let cs = CGColorSpaceCreateDeviceRGB()
     guard let ctx = CGContext(
         data: &data, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
