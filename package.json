@@ -1,6 +1,6 @@
 {
   "name": "dont-wake-the-baby",
-  "version": "1.0.19",
+  "version": "1.0.21",
   "private": true,
   "description": "Don't Wake The Baby: a Playgama tactile ragdoll & physics slapstick game.",
   "type": "module",

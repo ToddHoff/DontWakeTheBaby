@@ -55,18 +55,68 @@
     sprite_gift:        "assets/img/sprite_gift.png"
   };
   const ART = {};
+  const CORE_IMG_KEYS = [
+    "bg_christmas", "baby_sleep", "baby_cry", "sprite_pillow", "sprite_teddy",
+    "sprite_santa", "sprite_reindeer", "sprite_snowman", "sprite_gift", "sprite_soldier"
+  ];
+  const imgPromises = {};
+  let lazyPreloadStarted = false;
 
-  function preloadImages(onProgress) {
-    const keys = Object.keys(IMG_MANIFEST);
-    let done = 0;
-    const report = () => { if (onProgress) onProgress(Math.round((done / keys.length) * 100)); };
-    report();
-    return Promise.all(keys.map(key => new Promise(resolve => {
+  function ensureImage(key) {
+    if (!key || !IMG_MANIFEST[key]) return Promise.resolve();
+    if (ART[key]) return Promise.resolve(ART[key]);
+    if (imgPromises[key]) return imgPromises[key];
+    imgPromises[key] = new Promise(resolve => {
       const img = new Image();
-      img.onload = () => { ART[key] = img; done++; report(); resolve(); };
-      img.onerror = () => { done++; report(); resolve(); };
+      img.decoding = "async";
+      img.onload = () => { ART[key] = img; resolve(img); };
+      img.onerror = () => { delete imgPromises[key]; resolve(null); };
       img.src = IMG_MANIFEST[key];
-    })));
+    });
+    return imgPromises[key];
+  }
+
+  function preloadImages(keys, onProgress) {
+    const list = (keys && keys.length ? keys : CORE_IMG_KEYS).filter(k => IMG_MANIFEST[k]);
+    let done = 0;
+    const total = Math.max(1, list.length);
+    const report = () => { if (onProgress) onProgress(Math.round((done / total) * 100)); };
+    report();
+    return Promise.all(list.map(key => ensureImage(key).then(() => { done++; report(); })));
+  }
+
+  function collectChapterImageKeys(ch) {
+    const out = new Set();
+    if (!ch) return out;
+    if (ch.bg && IMG_MANIFEST[ch.bg]) out.add(ch.bg);
+    if (ch.mode === "bough") out.add("sprite_bough");
+    const addType = t => {
+      const sp = PEST_SPECS && PEST_SPECS[t];
+      if (sp && sp.sprite && IMG_MANIFEST[sp.sprite]) out.add(sp.sprite);
+    };
+    if (Array.isArray(ch.hazards)) ch.hazards.forEach(addType);
+    if (ch.bossType) addType(ch.bossType);
+    return out;
+  }
+
+  function preloadChapterAssets(ch) {
+    collectChapterImageKeys(ch).forEach(k => { ensureImage(k); });
+  }
+
+  function startLazyPreloadRemaining() {
+    if (lazyPreloadStarted) return;
+    lazyPreloadStarted = true;
+    const remaining = Object.keys(IMG_MANIFEST).filter(k => !ART[k] && !imgPromises[k]);
+    let idx = 0;
+    function pump() {
+      if (idx >= remaining.length) return;
+      const batch = remaining.slice(idx, idx + 2);
+      idx += batch.length;
+      Promise.all(batch.map(k => ensureImage(k))).then(() => {
+        setTimeout(pump, 180);
+      });
+    }
+    setTimeout(pump, 600);
   }
 
   /* ==================== LOCALIZATION (from bridge.platform.language) ==================== */
@@ -74,7 +124,7 @@
     en: {
       title: "DON'T WAKE THE BABY",
       play: "PLAY",
-      subtitle: "Swipe to WHACK fairy-tale pests & bounce the sleeping baby!",
+      subtitle: "Click or swipe to WHACK noisy pests & keep the baby asleep!",
       level: "TALE",
       fever: "MAGIC HARP FEVER x2",
       paused: "PAUSED",
@@ -85,7 +135,7 @@
       retry: "TRY AGAIN",
       levelClear: "HAPPILY ASLEEP!",
       wokeUp: "BABY WOKE UP!",
-      wokeSub: "Too much racket! Swipe pests to whack & pinball-chain them!",
+      wokeSub: "Too much racket! Click or swipe pests to whack & chain-combo them!",
       clearSub: "Boss shushed! Not a peep from the baby.",
       watchAdRevive: "Watch Ad · Sandman Revive",
       watchAdDouble: "Watch Ad · 2x Coins",
@@ -95,8 +145,9 @@
       coins: "COINS",
       maxed: "MAX",
       leaderboard: "TOP NAP KEEPERS",
-      hintSwipe: "SWIPE TO WHACK!",
-      hintBounce: "SWIPE UNDER BABY TO BOUNCE!",
+      hintSwipe: "CLICK OR SWIPE!",
+      hintSwipeTouch: "TAP OR SWIPE!",
+      hintBounce: "CLICK OR SWIPE UNDER BABY!",
       ch0: "Santa's Christmas Eve",
       ch1: "Rock-a-Bye Bough",
       ch2: "Princess & the Pea",
@@ -312,6 +363,7 @@
     equippedHat: "none",
     pendingBoosts: {},
     unlockedTools: { BUBBLE: true, VORTEX: false, HUSH: false },
+    xmas2026Seen: true,
     muted: false
   };
   let save = structuredClone(DEFAULT_SAVE);
@@ -371,10 +423,10 @@
   const CHAPTERS = [
     {
       id: "christmas", bg: "bg_christmas", nameKey: "ch0", bossNameKey: "boss0",
-      quota: 9, bossType: "santa", bossHp: 5,
+      quota: 7, bossType: "santa", bossHp: 4,
       gravity: 910, floorY: 708,
       hazards: ["reindeer", "snowman", "gift_box", "xmas_cookie", "nutcracker"],
-      spawnEvery: 1.50, mode: "christmas"
+      spawnEvery: 1.85, mode: "christmas"
     },
     {
       id: "bough", bg: "bg_bough", nameKey: "ch1", bossNameKey: "boss1",
@@ -893,9 +945,9 @@
     const spec = PEST_SPECS[type];
     const fromLeft = Math.random() < 0.5;
     const lvl = chapter.levelNum || 1;
-    const lvlSpeed = lvl >= 2 ? (1 + Math.min(0.45, 0.14 + (lvl - 2) * 0.032)) : 1.0;
+    const lvlSpeed = lvl === 1 ? 0.84 : (1 + Math.min(0.45, 0.14 + (lvl - 2) * 0.032));
     const speedMult = lvlSpeed * ((chapter.twist && chapter.twist.id === "bouncy") ? 1.25 : 1.0);
-    const noiseCadence = lvl >= 2 ? Math.max(0.62, 0.88 - (lvl - 2) * 0.025) : 1.0;
+    const noiseCadence = lvl === 1 ? 1.32 : Math.max(0.62, 0.88 - (lvl - 2) * 0.025);
     let x, y, vx, vy;
 
     if (customPos) {
@@ -962,12 +1014,12 @@
       name: T(chapter.bossNameKey),
       sprite: spec.sprite,
       x: 400, y: 210,
-      vx: 145 + (lvl >= 2 ? (22 + Math.min(90, (lvl - 2) * 9)) : 0) + chapter.loop * 24,
+      vx: (lvl === 1 ? 122 : 145) + (lvl >= 2 ? (22 + Math.min(90, (lvl - 2) * 9)) : 0) + chapter.loop * 24,
       vy: 0,
       r: 72,
       hp: chapter.bossHp,
       maxHp: chapter.bossHp,
-      attackTimer: lvl >= 2 ? Math.max(1.05, 1.55 - (lvl - 2) * 0.04) : 1.8,
+      attackTimer: lvl >= 2 ? Math.max(1.05, 1.55 - (lvl - 2) * 0.04) : 2.35,
       hitFlash: 0,
       squash: 1,
       facing: 1,
@@ -1147,7 +1199,7 @@
     AudioEngine.play(spec.sfx || "impact_thud", { volume: 0.82, jitter: 0.1 });
     const lvlNoiseMult = (chapter.levelNum || 1) >= 2
       ? (1 + Math.min(0.48, 0.12 + ((chapter.levelNum || 1) - 2) * 0.035))
-      : 1.0;
+      : 0.58;
     addWake(spec.noise * (scale || 1) * prox * lvlNoiseMult, true, spec.cause, h.x, h.y);
   }
 
@@ -1191,6 +1243,8 @@
 
   /* ==================== STAGE SETUP & LEVEL FLOW ==================== */
   function buildStage(ch) {
+    preloadChapterAssets(ch);
+    preloadChapterAssets(getChapterForLevel((ch.levelNum || 1) + 1));
     platforms = [];
     trampolines = [];
     hazards = [];
@@ -1399,7 +1453,7 @@
     sootherTimer = activeBoosts.soothers ? 4.2 : 12.5;
     const chDef = CHALLENGES[(lvl - 1) % CHALLENGES.length];
     activeChallenge = { ...chDef, done: false };
-    tutorialStep = (lvl === 1 && !isRetry) ? 0 : 2;
+    tutorialStep = (lvl === 1) ? 0 : 2;
 
     buildStage(chapter);
     if (activeBoosts.shield) {
@@ -1800,11 +1854,13 @@
       pl.cy = 486 + Math.sin(animTime * 1.75) * 7;
       stageEventTimer -= dt;
       if (stageEventTimer <= 0) {
-        stageEventTimer = 7.4 + Math.random() * 2.2;
+        stageEventTimer = 8.4 + Math.random() * 2.2;
         spawnPopup(400, 195, "SLEIGH BELLS JINGLE!", "#ffdf4d", 25);
         AudioEngine.play("magic_harp", { volume: 0.62, rate: 1.18 });
-        if (!bossPhase) {
+        if (!bossPhase && chapter.loop >= 1) {
           spawnPest("gift_box", { x: 240 + Math.random() * 320, y: 120, vx: (Math.random() - 0.5) * 80, vy: 25 });
+        } else if (chapter.loop === 0 && wake >= 45 && soothers.length === 0) {
+          spawnSoother();
         }
       }
     } else if (chapter.mode === "bough" && platforms[0]) {
@@ -2436,8 +2492,9 @@
   }
 
   /* ==================== VISCERAL SWIPE & TOOL INPUT ==================== */
-  function checkSwipeHits(x1, y1, x2, y2, vx, vy) {
-    const reach = (38 + save.upgrades.pillow * 3.5) * (feverTimer > 0 ? 1.15 : 1);
+  function checkSwipeHits(x1, y1, x2, y2, vx, vy, bonusReach) {
+    const tale1Bonus = (chapter && chapter.levelNum === 1) ? 12 : 0;
+    const reach = (46 + tale1Bonus + (bonusReach || 0) + save.upgrades.pillow * 3.5) * (feverTimer > 0 ? 1.15 : 1);
     const spd = Math.hypot(vx, vy);
 
     // Collect floating soothers along swipe!
@@ -2512,8 +2569,8 @@
 
     // Always-On Pillow-Bat & Rainbow Cloud Trampoline!
     swipeTrail.push({ x: pt.x, y: pt.y, life: 1.0 });
-    // Direct quick-tap smack on a pest or Boss!
-    const hit = checkSwipeHits(pt.x, pt.y, pt.x + 1, pt.y - 1, pt.x < 400 ? -750 : 750, -520);
+    // Direct quick-tap / click smack on a pest or Boss (generous desktop click hitbox!)
+    const hit = checkSwipeHits(pt.x, pt.y, pt.x + 1, pt.y - 1, pt.x < 400 ? -750 : 750, -520, 14);
     if (hit) return;
     // Direct tap below the falling baby -> instant Rainbow Cloud Trampoline!
     if (baby && pt.y > baby.y + 15 && Math.abs(pt.x - baby.x) < 165) {
@@ -5028,20 +5085,25 @@
 
   function drawOnboardingCue() {
     ctx.save();
-    if (tutorialStep === 0 && hazards.length > 0) {
-      const h = hazards[0];
+    const targetH = hazards.find(h => !h.dead && !h.whacked);
+    if (tutorialStep === 0 && targetH) {
+      const h = targetH;
       const t = (animTime * 1.9) % 1;
+      const pulse = 1 + Math.sin(animTime * 8) * 0.10;
       const sx = h.x - 85, sy = h.y + 45;
       const ex = h.x + 95, ey = h.y - 55;
+      ctx.strokeStyle = "rgba(255,223,77,0.92)"; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(h.x, h.y, (h.r + 18) * pulse, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = "#ffdf4d"; ctx.lineWidth = 7; ctx.setLineDash([12, 8]);
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = "#fffdf7"; ctx.strokeStyle = INK; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(sx + (ex - sx) * t, sy + (ey - sy) * t, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const cueLabel = ptr.isTouch ? (LOCALE[lang]?.hintSwipeTouch || T("hintSwipe")) : T("hintSwipe");
       ctx.font = "900 22px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center";
       ctx.lineWidth = 6; ctx.strokeStyle = INK;
-      ctx.strokeText(T("hintSwipe"), h.x, h.y - 54);
-      ctx.fillStyle = "#ffdf4d"; ctx.fillText(T("hintSwipe"), h.x, h.y - 54);
+      ctx.strokeText(cueLabel, h.x, h.y - 56);
+      ctx.fillStyle = "#ffdf4d"; ctx.fillText(cueLabel, h.x, h.y - 56);
     } else if (tutorialStep === 1 && baby && baby.y > 410) {
       ctx.font = "900 21px 'Trebuchet MS', sans-serif"; ctx.textAlign = "center";
       ctx.lineWidth = 6; ctx.strokeStyle = INK;
@@ -5376,7 +5438,7 @@
       : (won ? T("nextLevel") : T("retry"));
     primary.onclick = async () => {
       AudioEngine.play("coin_upgrade", { volume: 0.75 });
-      if (chapter.levelNum > 1 || !won) {
+      if (chapter.levelNum > 1) {
         await Platform.interstitial(won ? "level_complete" : "level_retry");
       }
       startLevel(won ? chapter.levelNum + 1 : chapter.levelNum, !won);
@@ -5719,6 +5781,7 @@
       firstFrameSent = true;
       Platform.setLoadingProgress(100);
       Platform.gameReady();
+      startLazyPreloadRemaining();
     }
   }
 
@@ -5738,14 +5801,7 @@
     });
     Platform.onResume(() => AudioEngine.setPaused(false));
 
-    let imgPct = 0, audPct = 0;
-    const syncProg = () => Platform.setLoadingProgress(10 + (imgPct * 0.55 + audPct * 0.30));
-
-    const [loadedSave] = await Promise.all([
-      Platform.load(),
-      preloadImages(p => { imgPct = p; syncProg(); }),
-      AudioEngine.preload(p => { audPct = p; syncProg(); })
-    ]);
+    const loadedSave = await Platform.load();
 
     if (loadedSave && typeof loadedSave === "object") {
       save = {
@@ -5763,8 +5819,25 @@
           VORTEX: Boolean((loadedSave.unlockedTools && (loadedSave.unlockedTools.VORTEX || loadedSave.unlockedTools.MAGNET)))
         }
       };
+      if (!loadedSave.xmas2026Seen) {
+        save.level = 1;
+        save.xmas2026Seen = true;
+        persistSave();
+      }
       AudioEngine.setUserMuted(Boolean(save.muted));
     }
+
+    // Fast startup: only preload core + starting Tale assets before gameReady (~1.4 MiB instead of 7.65 MiB)
+    const initialImgSet = new Set(CORE_IMG_KEYS);
+    collectChapterImageKeys(getChapterForLevel(save.level || 1)).forEach(k => initialImgSet.add(k));
+
+    let imgPct = 0, audPct = 0;
+    const syncProg = () => Platform.setLoadingProgress(10 + (imgPct * 0.55 + audPct * 0.30));
+
+    await Promise.all([
+      preloadImages([...initialImgSet], p => { imgPct = p; syncProg(); }),
+      AudioEngine.preload(p => { audPct = p; syncProg(); })
+    ]);
 
     applyLocalizedText();
     resize();
@@ -5827,7 +5900,7 @@
     el("restartPauseBtn").onclick = async () => {
       el("pauseModal").classList.remove("open");
       AudioEngine.setPaused(false);
-      await Platform.interstitial("restart");
+      if (chapter.levelNum > 1) await Platform.interstitial("restart");
       startLevel(chapter.levelNum, true);
     };
     el("newGameBtn").onclick = () => {
